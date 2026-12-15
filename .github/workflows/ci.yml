@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check . && ruff format --check .
+
+      - name: Tests with coverage gate (min 85%)
+        run: pytest --cov --cov-report=term-missing --cov-fail-under=85
+
+      - name: Generate test cases from the sample story (offline mode)
+        run: python -m agent.testgen requirements/cart_discounts.md --format csv --out generated_cases.csv
+
+      - name: Upload generated test cases
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-test-cases
+          path: generated_cases.csv
