@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "qa-agent-lab"
 version = "0.1.0"
@@ -7,6 +11,9 @@ requires-python = ">=3.11"
 [project.optional-dependencies]
 ai = ["anthropic>=0.40"]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[tool.setuptools]
+packages = ["app", "agent"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
